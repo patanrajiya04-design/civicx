@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CivicX: report it, track it, see it fixed</title>
+  <meta name="description" content="Report potholes, broken lights and other local problems, vote on what matters, and watch the fix happen.">
+  <meta name="theme-color" content="#f4eee2">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23e8590c'/%3E%3Cpath d='M21 11a7 7 0 1 0 0 10' stroke='%23fff' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="skip" href="#board">Skip to reports</a>
+
+  <header class="top">
+    <a class="brand" href="/" aria-label="CivicX home"><span class="mark" aria-hidden="true"></span><span>Civic<b>X</b></span></a>
+    <nav aria-label="Main">
+      <a href="#map-section">Map</a>
+      <a href="#board">Reports</a>
+      <a href="#how">How it works</a>
+    </nav>
+    <div class="top-actions">
+      <button class="btn ghost" id="loginBtn" type="button">Sign in</button>
+      <button class="btn primary" id="reportTop" type="button">Report an issue</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="map-section">
+      <div class="hero-copy">
+        <p class="kicker">Your street. Your say.</p>
+        <h1>See a problem?<br><span>File it.</span></h1>
+        <p class="lead">Report potholes, dead streetlights and overflowing bins. Neighbours back the ones that matter, and the team posts every step until it is fixed.</p>
+        <div class="hero-actions">
+          <button class="btn primary big" id="reportHero" type="button">Report an issue</button>
+          <a class="link" href="#board">Browse reports</a>
+        </div>
+        <ul class="stamps" aria-label="The three stages of a report">
+          <li class="stamp s1">Filed</li>
+          <li class="stamp s2">In progress</li>
+          <li class="stamp s3">Fixed</li>
+        </ul>
+      </div>
+      <div class="map-card">
+        <div class="map-head"><span>Live map</span><span id="mapCount">Loading…</span></div>
+        <div id="map" role="region" aria-label="Map of reported issues"></div>
+        <ul class="legend" aria-label="Map key">
+          <li><i class="d reported"></i>Reported</li>
+          <li><i class="d assigned"></i>Assigned</li>
+          <li><i class="d progress"></i>In progress</li>
+          <li><i class="d resolved"></i>Resolved</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="stats" aria-label="Numbers so far">
+      <div class="stat"><strong id="totalStat">0</strong><span>reports filed</span></div>
+      <div class="stat"><strong id="progressStat">0</strong><span>being worked on</span></div>
+      <div class="stat"><strong id="resolvedStat">0</strong><span>fixed</span></div>
+      <div class="stat"><strong id="rateStat">0%</strong><span>fix rate</span></div>
+      <div class="cats" id="catBars" aria-label="Reports by category"></div>
+    </section>
+
+    <section class="board" id="board">
+      <div class="section-head">
+        <div>
+          <p class="kicker">The community board</p>
+          <h2>What is happening nearby?</h2>
+        </div>
+        <button class="btn dark" id="reportList" type="button">New report</button>
+      </div>
+
+      <div class="filters">
+        <label class="search"><span class="sr">Search reports</span><input id="search" type="search" placeholder="Search title, place or detail"></label>
+        <div class="chips" id="statusChips" role="group" aria-label="Filter by status">
+          <button type="button" class="chip on" data-status="">All</button>
+          <button type="button" class="chip" data-status="Reported">Reported</button>
+          <button type="button" class="chip" data-status="Assigned">Assigned</button>
+          <button type="button" class="chip" data-status="In Progress">In progress</button>
+          <button type="button" class="chip" data-status="Resolved">Resolved</button>
+        </div>
+        <label class="sel"><span class="sr">Category</span>
+          <select id="categoryFilter">
+            <option value="">All categories</option>
+            <option>Roads</option><option>Sanitation</option><option>Lighting</option>
+            <option>Water</option><option>Safety</option><option>Other</option>
+          </select>
+        </label>
+        <label class="sel"><span class="sr">Sort by</span>
+          <select id="sortBy">
+            <option value="priority">Most urgent</option>
+            <option value="votes">Most backed</option>
+            <option value="newest">Newest</option>
+          </select>
+        </label>
+        <label class="mine" id="mineWrap" hidden><input type="checkbox" id="mineOnly"> My reports</label>
+      </div>
+
+      <div class="grid" id="issueGrid" aria-live="polite"><p class="empty">Loading reports…</p></div>
+    </section>
+
+    <section class="how" id="how">
+      <p class="kicker">Simple by design</p>
+      <h2>From “someone should fix this” to “it is fixed.”</h2>
+      <ol class="steps">
+        <li><b>1</b><h3>Spot it</h3><p>Snap a photo, drop a pin on the map and say what is wrong. It takes a minute.</p></li>
+        <li><b>2</b><h3>Back it</h3><p>Hit “I’m affected too” on reports you share. Five backers push an issue to high priority.</p></li>
+        <li><b>3</b><h3>Watch it close</h3><p>The civic team posts a note with every status change, so nothing disappears quietly.</p></li>
+      </ol>
+    </section>
+  </main>
+
+  <footer>
+    <a class="brand" href="/"><span class="mark" aria-hidden="true"></span><span>Civic<b>X</b></span></a>
+    <p>Built for the places we call home. This is a demo, so its data may reset.</p>
+  </footer>
+
+  <div class="backdrop" id="modal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" id="modalBox" tabindex="-1">
+      <button class="close" id="closeModal" type="button" aria-label="Close">×</button>
+      <div id="modalContent"></div>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/vendor/leaflet/leaflet.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
